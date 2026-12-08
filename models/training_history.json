@@ -1,0 +1,249 @@
+{
+  "latest_round": 4,
+  "rounds": [
+    {
+      "round": 1,
+      "timestamp": "2026-11-12 21:35:28",
+      "clients_participated": 4,
+      "client_divergences": {
+        "clear": 1.7497,
+        "fog": 1.9991,
+        "rain": 1.8712,
+        "lowlight": 3.2415
+      },
+      "aggregation_weights": {
+        "clear": 0.25,
+        "fog": 0.25,
+        "rain": 0.25,
+        "lowlight": 0.25
+      },
+      "metrics": {
+        "clear": {
+          "precision": 0.6756,
+          "recall": 0.6507,
+          "f1_score": 0.663,
+          "map50": 0.7258,
+          "map50_95": 0.5671
+        },
+        "fog": {
+          "precision": 0.6236,
+          "recall": 0.2784,
+          "f1_score": 0.3849,
+          "map50": 0.2928,
+          "map50_95": 0.2326
+        },
+        "rain": {
+          "precision": 0.5583,
+          "recall": 0.406,
+          "f1_score": 0.4701,
+          "map50": 0.3239,
+          "map50_95": 0.261
+        },
+        "lowlight": {
+          "precision": 0.7237,
+          "recall": 0.2547,
+          "f1_score": 0.3767,
+          "map50": 0.275,
+          "map50_95": 0.1985
+        },
+        "all_weather": {
+          "precision": 0.8046,
+          "recall": 0.3166,
+          "f1_score": 0.4544,
+          "map50": 0.327,
+          "map50_95": 0.2721
+        }
+      },
+      "overall_map50": 0.327,
+      "overall_map50_95": 0.2721,
+      "privacy_guarantee": {
+        "raw_images_transmitted": 0,
+        "parameters_only": true,
+        "bandwidth_saved_mb": 445.0
+      }
+    },
+    {
+      "round": 2,
+      "timestamp": "2026-11-12 22:01:16",
+      "clients_participated": 4,
+      "client_divergences": {
+        "clear": 1.0982,
+        "fog": 1.2651,
+        "rain": 1.0935,
+        "lowlight": 2.5964
+      },
+      "aggregation_weights": {
+        "clear": 0.25,
+        "fog": 0.25,
+        "rain": 0.25,
+        "lowlight": 0.25
+      },
+      "metrics": {
+        "clear": {
+          "precision": 0.896,
+          "recall": 0.5819,
+          "f1_score": 0.7056,
+          "map50": 0.7149,
+          "map50_95": 0.5304
+        },
+        "fog": {
+          "precision": 0.6385,
+          "recall": 0.2691,
+          "f1_score": 0.3787,
+          "map50": 0.2887,
+          "map50_95": 0.219
+        },
+        "rain": {
+          "precision": 0.4765,
+          "recall": 0.4133,
+          "f1_score": 0.4426,
+          "map50": 0.3223,
+          "map50_95": 0.2421
+        },
+        "lowlight": {
+          "precision": 0.6762,
+          "recall": 0.2623,
+          "f1_score": 0.378,
+          "map50": 0.2797,
+          "map50_95": 0.1916
+        },
+        "all_weather": {
+          "precision": 0.7694,
+          "recall": 0.3234,
+          "f1_score": 0.4554,
+          "map50": 0.3414,
+          "map50_95": 0.2661
+        }
+      },
+      "overall_map50": 0.3414,
+      "overall_map50_95": 0.2661,
+      "privacy_guarantee": {
+        "raw_images_transmitted": 0,
+        "parameters_only": true,
+        "bandwidth_saved_mb": 445.0
+      }
+    },
+    {
+      "round": 3,
+      "timestamp": "2026-11-20 13:46:26",
+      "clients_participated": 4,
+      "client_divergences": {
+        "clear": 0.9619,
+        "fog": 1.0017,
+        "rain": 0.8192,
+        "lowlight": 2.3238
+      },
+      "aggregation_weights": {
+        "clear": 0.25,
+        "fog": 0.25,
+        "rain": 0.25,
+        "lowlight": 0.25
+      },
+      "metrics": {
+        "clear": {
+          "precision": 0.7191,
+          "recall": 0.6085,
+          "f1_score": 0.6592,
+          "map50": 0.701,
+          "map50_95": 0.5124
+        },
+        "fog": {
+          "precision": 0.5325,
+          "recall": 0.3442,
+          "f1_score": 0.4181,
+          "map50": 0.2862,
+          "map50_95": 0.2041
+        },
+        "rain": {
+          "precision": 0.4921,
+          "recall": 0.3682,
+          "f1_score": 0.4212,
+          "map50": 0.304,
+          "map50_95": 0.2238
+        },
+        "lowlight": {
+          "precision": 0.472,
+          "recall": 0.2678,
+          "f1_score": 0.3417,
+          "map50": 0.2773,
+          "map50_95": 0.1832
+        },
+        "all_weather": {
+          "precision": 0.6935,
+          "recall": 0.3172,
+          "f1_score": 0.4353,
+          "map50": 0.3464,
+          "map50_95": 0.2475
+        }
+      },
+      "overall_map50": 0.3464,
+      "overall_map50_95": 0.2475,
+      "privacy_guarantee": {
+        "raw_images_transmitted": 0,
+        "parameters_only": true,
+        "bandwidth_saved_mb": 445.0
+      }
+    },
+    {
+      "round": 4,
+      "timestamp": "2026-11-20 15:52:25",
+      "clients_participated": 4,
+      "client_divergences": {
+        "clear": 0.9762,
+        "fog": 0.9306,
+        "rain": 0.7546,
+        "lowlight": 2.2102
+      },
+      "aggregation_weights": {
+        "clear": 0.25,
+        "fog": 0.25,
+        "rain": 0.25,
+        "lowlight": 0.25
+      },
+      "metrics": {
+        "clear": {
+          "precision": 0.6344,
+          "recall": 0.6198,
+          "f1_score": 0.627,
+          "map50": 0.6912,
+          "map50_95": 0.4944
+        },
+        "fog": {
+          "precision": 0.57,
+          "recall": 0.306,
+          "f1_score": 0.3982,
+          "map50": 0.3002,
+          "map50_95": 0.2178
+        },
+        "rain": {
+          "precision": 0.6305,
+          "recall": 0.2817,
+          "f1_score": 0.3894,
+          "map50": 0.3058,
+          "map50_95": 0.2247
+        },
+        "lowlight": {
+          "precision": 0.8308,
+          "recall": 0.2002,
+          "f1_score": 0.3227,
+          "map50": 0.2799,
+          "map50_95": 0.1792
+        },
+        "all_weather": {
+          "precision": 0.4813,
+          "recall": 0.4057,
+          "f1_score": 0.4402,
+          "map50": 0.3509,
+          "map50_95": 0.2533
+        }
+      },
+      "overall_map50": 0.3509,
+      "overall_map50_95": 0.2533,
+      "privacy_guarantee": {
+        "raw_images_transmitted": 0,
+        "parameters_only": true,
+        "bandwidth_saved_mb": 445.0
+      }
+    }
+  ]
+}

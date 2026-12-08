@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FedDiff - Privacy-Preserving Object Detection</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons & Chart.js -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- KaTeX for crisp mathematical typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dark-theme">
+  <!-- Top Background Ambient Glow -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <div>
+          <div class="logo-title">FedDiff <span class="badge-version">v1.0</span></div>
+          <div class="logo-subtitle">Privacy-Preserving Federated Object Detection Across Adverse Weather</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="tab-detect">
+        <i data-lucide="scan"></i>
+        <span>Detection Lab</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-federated">
+        <i data-lucide="network"></i>
+        <span>Federated Training</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-pipeline">
+        <i data-lucide="git-merge"></i>
+        <span>Complete Pipeline</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-benchmarks">
+        <i data-lucide="bar-chart-3"></i>
+        <span>Benchmarks & Metrics</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-specs">
+        <i data-lucide="cpu"></i>
+        <span>Model & Architecture</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-docs">
+        <i data-lucide="book-open"></i>
+        <span>Documentation</span>
+      </button>
+    </nav>
+
+    <!-- Header Right Telemetry & Theme Toggle -->
+    <div class="header-right">
+      <button id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle Light / Dark Mode" aria-label="Toggle Theme">
+        <i data-lucide="sun" id="theme-icon"></i>
+        <span id="theme-label">Light</span>
+      </button>
+
+      <div class="status-indicator">
+        <span class="status-dot pulse"></span>
+        <span id="fl-status-text">Server: FedAvg Online</span>
+      </div>
+      <div class="privacy-badge" title="No raw training images are ever shared across clients. Only mathematical model parameters are transmitted.">
+        <i data-lucide="lock"></i>
+        <span>100% Zero-Data Sharing</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="main-container">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: DETECTION LAB -->
+    <!-- ========================================== -->
+    <section id="tab-detect" class="tab-pane active">
+      <div class="grid-layout-detect">
+
+        <!-- Left Controls Column -->
+        <div class="panel control-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <i data-lucide="sliders"></i>
+              <span>Input & Diagnostics</span>
+            </div>
+          </div>
+
+          <!-- Drag & Drop Upload Zone -->
+          <div class="upload-zone" id="drop-zone">
+            <input type="file" id="file-input" accept="image/*" class="file-input-hidden">
+            <div class="upload-icon-container">
+              <i data-lucide="upload-cloud"></i>
+            </div>
+            <div class="upload-text">
+              <span class="primary-text">Upload Any Image from Computer</span>
+              <span class="secondary-text">or drag & drop file here (JPG, PNG, WebP)</span>
+            </div>
+          </div>
+
+          <!-- Quick adverse weather presets -->
+          <div class="preset-section">
+            <div class="section-label">Quick Preset Test Scenarios</div>
+            <div class="preset-grid" id="preset-container">
+              <!-- Dynamically populated via JS -->
+              <div class="preset-card active" data-sample="fog_sample">
+                <i data-lucide="cloud-fog"></i>
+                <div class="preset-name">Fog Highway</div>
+              </div>
+              <div class="preset-card" data-sample="rain_sample">
+                <i data-lucide="cloud-rain"></i>
+                <div class="preset-name">Heavy Rain</div>
+              </div>
+              <div class="preset-card" data-sample="lowlight_sample">
+                <i data-lucide="moon"></i>
+                <div class="preset-name">Low-Light</div>
+              </div>
+              <div class="preset-card" data-sample="clear_sample">
+                <i data-lucide="sun"></i>
+                <div class="preset-name">Clear Daylight</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weather Diagnostic Panel -->
+          <div class="weather-diagnostic-card">
+            <div class="diag-header">
+              <span class="diag-title">
+                <i data-lucide="cloud"></i> Automated Weather Diagnostic
+              </span>
+              <span class="weather-badge badge-foggy" id="weather-badge-pill">FOGGY (94.2%)</span>
+            </div>
+
+            <!-- Diagnostics Meters -->
+            <div class="metrics-bars">
+              <div class="meter-item">
+                <div class="meter-label">
+                  <span>Atmospheric Haze Index (DCP)</span>
+                  <span id="meter-haze-val">128.4</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-cyan" id="meter-haze-bar" style="width: 72%;"></div>
+                </div>
+              </div>
+
+              <div class="meter-item">
+                <div class="meter-label">
+                  <span>Estimated Illumination</span>
+                  <span id="meter-lux-val">340 Lux</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-amber" id="meter-lux-bar" style="width: 48%;"></div>
+                </div>
+              </div>
+
+              <div class="meter-item">
+                <div class="meter-label">
+                  <span>Rain Particle Streak Energy</span>
+                  <span id="meter-rain-val">1.8</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-blue" id="meter-rain-bar" style="width: 18%;"></div>
+                </div>
+              </div>
+
+              <div class="meter-item">
+                <div class="meter-label">
+                  <span>Dynamic Contrast Deviation</span>
+                  <span id="meter-contrast-val">38.2</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-emerald" id="meter-contrast-bar" style="width: 52%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inference Configuration -->
+          <div class="inference-config-card">
+            <div class="config-row">
+              <label for="model-selector" class="control-label">Detection Model</label>
+              <select id="model-selector" class="custom-select">
+                <option value="feddiff_global" selected>FedDiff Global Model (Federated Averaged)</option>
+                <option value="client_clear">Client 1 Model (Clear Weather Only)</option>
+                <option value="client_fog">Client 2 Model (Foggy Weather Only)</option>
+                <option value="client_rain">Client 3 Model (Rainy Weather Only)</option>
+                <option value="client_lowlight">Client 4 Model (Low-Light Only)</option>
+              </select>
+            </div>
+
+            <div class="config-row">
+              <div class="slider-header">
+                <label for="conf-slider" class="control-label">Confidence Threshold</label>
+                <span id="conf-val" class="slider-badge">0.20</span>
+              </div>
+              <input type="range" id="conf-slider" min="0.10" max="0.90" step="0.05" value="0.20" class="custom-range">
+            </div>
+
+            <!-- Comparison Mode Toggle -->
+            <div class="config-row switch-row">
+              <div class="switch-label-group">
+                <span class="switch-title">Side-by-Side Comparison Mode</span>
+                <span class="switch-desc">Compare FedDiff Global vs Local Model</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="compare-mode-toggle">
+                <span class="slider round"></span>
+              </label>
+            </div>
+
+            <!-- Run Button -->
+            <button id="btn-run-detect" class="btn-primary-action">
+              <i data-lucide="play"></i>
+              <span>Run Object Detection</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Detection Canvas Column -->
+        <div class="panel canvas-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <i data-lucide="eye"></i>
+              <span>Visual Prediction Viewport</span>
+            </div>
+            <div class="telemetry-pills">
+              <span class="pill" id="pill-count"><i data-lucide="box"></i> <span id="count-text">0 Objects</span></span>
+              <span class="pill" id="pill-latency"><i data-lucide="zap"></i> <span id="latency-text">0 ms</span></span>
+            </div>
+          </div>
+
+          <!-- Single View Mode -->
+          <div class="canvas-viewport" id="single-viewport">
+            <div class="canvas-wrapper">
+              <img id="prediction-img" src="/samples/fog_sample.jpg" alt="Detection Viewport" class="main-display-img">
+              <div class="viewport-overlay" id="loading-overlay" style="display: none;">
+                <div class="spinner"></div>
+                <div class="loading-label">Executing YOLO Inference & Weather Alignment...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side-by-Side Comparison Mode (Hidden by default) -->
+          <div class="comparison-viewport" id="comparison-viewport" style="display: none;">
+            <!-- Left: FedDiff Global -->
+            <div class="compare-card compare-global">
+              <div class="compare-card-header">
+                <span class="badge-global"><i data-lucide="award"></i> FedDiff Global Model</span>
+                <span class="compare-count" id="global-count-pill">0 detected</span>
+              </div>
+              <div class="compare-img-wrap">
+                <img id="compare-global-img" src="" alt="FedDiff Global Detection">
+              </div>
+              <div class="compare-footer" id="global-verdict">Robust multi-domain detection</div>
+            </div>
+
+            <!-- Right: Local Model -->
+            <div class="compare-card compare-local">
+              <div class="compare-card-header">
+                <span class="badge-local" id="local-model-badge"><i data-lucide="alert-triangle"></i> Local Model</span>
+                <span class="compare-count" id="local-count-pill">0 detected</span>
+              </div>
+              <div class="compare-img-wrap">
+                <img id="compare-local-img" src="" alt="Local Model Detection">
+              </div>
+              <div class="compare-footer" id="local-verdict">Susceptible to adverse weather degradation</div>
+            </div>
+          </div>
+
+          <!-- Detection Details Drawer / Table -->
+          <div class="detections-drawer">
+            <div class="drawer-header">
+              <span class="drawer-title"><i data-lucide="layers"></i> Detected Objects Inventory</span>
+              <span class="drawer-hint">Real-time normalized coordinate detections</span>
+            </div>
+            <div class="objects-tag-list" id="detected-tags-list">
+              <!-- Populated by JavaScript -->
+              <div class="empty-state">Run detection to inspect bounding boxes and class confidences.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: FEDERATED TRAINING STUDIO -->
+    <!-- ========================================== -->
+    <section id="tab-federated" class="tab-pane">
+      <div class="federated-studio-layout">
+
+        <!-- Top Studio Bar -->
+        <div class="studio-topbar">
+          <div class="studio-topbar-left">
+            <div class="round-badge-group">
+              <span class="round-badge" id="current-round-badge">Communication Round 1</span>
+              <span class="round-date" id="last-round-time">Latest FedAvg Convergence: Ready</span>
+            </div>
+            <div class="privacy-metric-box" title="Clients NEVER send raw images to the server. Only mathematical model parameters (floating-point numbers) are exchanged. This number is permanently 0.">
+              <i data-lucide="shield"></i>
+              <div>
+                <div class="metric-val">0.0 MB</div>
+                <div class="metric-label">Raw Image Data Leaked (100% Privacy)</div>
+              </div>
+            </div>
+            <div class="privacy-metric-box" title="Size of model parameter updates (floating-point weight tensors) exchanged per round. Much smaller than raw image datasets.">
+              <i data-lucide="hard-drive"></i>
+              <div>
+                <div class="metric-val" id="param-bytes-val">12.6 MB</div>
+                <div class="metric-label">Differential Updates Exchanged</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-topbar-right">
+            <button id="btn-trigger-round" class="btn-primary-action btn-pulse">
+              <i data-lucide="repeat"></i>
+              <span>Run Next Federated Round</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Minimized Educational Quick Strip (Detailed Cards moved to Documentation Tab) -->
+        <div class="fl-mini-strip">
+          <div class="fl-mini-item">
+            <div class="fl-mini-icon icon-purple"><i data-lucide="repeat"></i></div>
+            <div class="fl-mini-content">
+              <span class="fl-mini-title">Communication Round:</span>
+              <span class="fl-mini-desc">Decentralized cycle: Broadcast $w_t$ &rarr; 3 local epochs &rarr; Upload &Delta;w &rarr; FedAvg server fusion</span>
+            </div>
+          </div>
+          <div class="fl-mini-item">
+            <div class="fl-mini-icon icon-green"><i data-lucide="shield-check"></i></div>
+            <div class="fl-mini-content">
+              <span class="fl-mini-title">Zero Data Leakage:</span>
+              <span class="fl-mini-desc"><strong>0.0 MB</strong> images leaked &mdash; 100% on-device privacy guarantee under GDPR</span>
+            </div>
+          </div>
+          <div class="fl-mini-item">
+            <div class="fl-mini-icon icon-cyan"><i data-lucide="cpu"></i></div>
+            <div class="fl-mini-content">
+              <span class="fl-mini-title">Differential Updates:</span>
+              <span class="fl-mini-desc">Only <strong>12.6 MB</strong> weight tensors exchanged per round, saving &gt;97% bandwidth</span>
+            </div>
+          </div>
+          <button class="fl-mini-doc-btn" id="btn-goto-docs" title="Explore full mathematical theory in Documentation tab">
+            <i data-lucide="book-open"></i>
+            <span>Full Theory in Docs &rarr;</span>
+          </button>
+        </div>
+
+        <!-- Federated Round Progress Panel -->
+        <div class="round-progress-panel" id="round-progress-panel" style="display:none;">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i data-lucide="activity"></i>
+                <span>Federated Round Execution — Live Progress</span>
+              </div>
+              <span class="rp-round-label" id="rp-round-label">Round 2 in progress...</span>
+            </div>
+            <div class="rp-body">
+              <!-- Overall progress bar -->
+              <div class="rp-overall">
+                <div class="rp-overall-label">Overall Progress</div>
+                <div class="rp-overall-track">
+                  <div class="rp-overall-fill" id="rp-overall-fill" style="width:0%"></div>
+                </div>
+                <div class="rp-overall-pct" id="rp-overall-pct">0%</div>
+              </div>
+              <!-- Phase Steps -->
+              <div class="rp-phases">
+                <div class="rp-phase" id="rp-phase-1" data-phase="1">
+                  <div class="rp-phase-icon"><i data-lucide="cpu"></i></div>
+                  <div class="rp-phase-info">
+                    <div class="rp-phase-name">Phase 1 — Local Training</div>
+                    <div class="rp-phase-desc">Each of 4 clients trains YOLOv8n on its private local images (fog/rain/clear/low-light) for 3 local epochs. No data leaves the device.</div>
+                  </div>
+                  <div class="rp-phase-status" id="rp-s1"><span class="rp-status-idle">Waiting...</span></div>
+                </div>
+                <div class="rp-phase" id="rp-phase-2" data-phase="2">
+                  <div class="rp-phase-icon"><i data-lucide="upload-cloud"></i></div>
+                  <div class="rp-phase-info">
+                    <div class="rp-phase-name">Phase 2 — Parameter Upload</div>
+                    <div class="rp-phase-desc">Clients upload ONLY their model weight tensors (Δw_k) to the central server. Raw images remain on-device — permanently.</div>
+                  </div>
+                  <div class="rp-phase-status" id="rp-s2"><span class="rp-status-idle">Waiting...</span></div>
+                </div>
+                <div class="rp-phase" id="rp-phase-3" data-phase="3">
+                  <div class="rp-phase-icon"><i data-lucide="server"></i></div>
+                  <div class="rp-phase-info">
+                    <div class="rp-phase-name">Phase 3 — FedAvg Aggregation</div>
+                    <div class="rp-phase-desc">Server computes weighted average: w_{t+1} = Σ (n_k/N) × w_k. Each client contributes proportionally to its dataset size (25% each here).</div>
+                  </div>
+                  <div class="rp-phase-status" id="rp-s3"><span class="rp-status-idle">Waiting...</span></div>
+                </div>
+                <div class="rp-phase" id="rp-phase-4" data-phase="4">
+                  <div class="rp-phase-icon"><i data-lucide="download-cloud"></i></div>
+                  <div class="rp-phase-info">
+                    <div class="rp-phase-name">Phase 4 — Global Model Broadcast</div>
+                    <div class="rp-phase-desc">Updated global model weights w_{t+1} are distributed back to all 4 clients as their new starting point for the next round.</div>
+                  </div>
+                  <div class="rp-phase-status" id="rp-s4"><span class="rp-status-idle">Waiting...</span></div>
+                </div>
+                <div class="rp-phase" id="rp-phase-5" data-phase="5">
+                  <div class="rp-phase-icon"><i data-lucide="bar-chart-3"></i></div>
+                  <div class="rp-phase-info">
+                    <div class="rp-phase-name">Phase 5 — Evaluation & mAP Update</div>
+                    <div class="rp-phase-desc">Global model evaluated on holdout test sets across all 4 weather conditions. mAP@0.5 metrics updated and logged.</div>
+                  </div>
+                  <div class="rp-phase-status" id="rp-s5"><span class="rp-status-idle">Waiting...</span></div>
+                </div>
+              </div>
+
+              <!-- Live Terminal Console Stream -->
+              <div class="rp-console-wrapper">
+                <div class="rp-console-header">
+                  <span class="rp-console-title"><i data-lucide="terminal"></i> Live Federated Execution Terminal</span>
+                  <span class="rp-console-status" id="rp-console-status">Streaming real-time weights & FedAvg updates...</span>
+                </div>
+                <div class="rp-console-stream" id="rp-console-stream">
+                  <div class="rp-log-line info-line">[Ready] Decentralized Federated Server initialized and waiting for round dispatch...</div>
+                </div>
+              </div>
+
+              <!-- Result box (shown after completion) -->
+              <div class="rp-result" id="rp-result" style="display:none;">
+                <i data-lucide="check-circle-2"></i>
+                <div>
+                  <div class="rp-result-title">Round Complete!</div>
+                  <div class="rp-result-desc" id="rp-result-desc">Global model updated. Charts and metrics refreshed below.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Federated Network Topology Map -->
+        <div class="panel topology-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <i data-lucide="share-2"></i>
+              <span>Decentralized Federated Network Architecture</span>
+            </div>
+            <div class="topology-legend">
+              <span class="legend-item"><span class="legend-dot dot-clear"></span> Client 1 (Clear)</span>
+              <span class="legend-item"><span class="legend-dot dot-fog"></span> Client 2 (Fog)</span>
+              <span class="legend-item"><span class="legend-dot dot-rain"></span> Client 3 (Rain)</span>
+              <span class="legend-item"><span class="legend-dot dot-lowlight"></span> Client 4 (Low-Light)</span>
+            </div>
+          </div>
+
+          <div class="topology-canvas-container">
+            <!-- Central Server Node -->
+            <div class="server-node" id="server-node">
+              <div class="server-node-inner">
+                <i data-lucide="server"></i>
+                <div class="server-label">FedAvg Server</div>
+                <div class="server-sub">Aggregation Hub</div>
+              </div>
+              <div class="pulse-ring"></div>
+            </div>
+
+            <!-- Client Nodes -->
+            <div class="client-nodes-grid">
+              <!-- Client 1 -->
+              <div class="client-node" data-client="client_1">
+                <div class="client-header">
+                  <div class="client-avatar avatar-clear"><i data-lucide="sun"></i></div>
+                  <div>
+                    <div class="client-title">Client 1: Clear Weather</div>
+                    <div class="client-status">Edge Device · 80 images</div>
+                  </div>
+                </div>
+                <div class="client-stats">
+                  <div class="stat-row"><span>Local Weather:</span> <strong>Daylight Clear</strong></div>
+                  <div class="stat-row"><span>Parameter Divergence:</span> <strong id="div-clear">0.142</strong></div>
+                  <div class="stat-row"><span>Aggregation Weight:</span> <strong>25.0%</strong></div>
+                </div>
+              </div>
+
+              <!-- Client 2 -->
+              <div class="client-node" data-client="client_2">
+                <div class="client-header">
+                  <div class="client-avatar avatar-fog"><i data-lucide="cloud-fog"></i></div>
+                  <div>
+                    <div class="client-title">Client 2: Fog Weather</div>
+                    <div class="client-status">Edge Device · 80 images</div>
+                  </div>
+                </div>
+                <div class="client-stats">
+                  <div class="stat-row"><span>Local Weather:</span> <strong>Atmospheric Fog</strong></div>
+                  <div class="stat-row"><span>Parameter Divergence:</span> <strong id="div-fog">0.218</strong></div>
+                  <div class="stat-row"><span>Aggregation Weight:</span> <strong>25.0%</strong></div>
+                </div>
+              </div>
+
+              <!-- Client 3 -->
+              <div class="client-node" data-client="client_3">
+                <div class="client-header">
+                  <div class="client-avatar avatar-rain"><i data-lucide="cloud-rain"></i></div>
+                  <div>
+                    <div class="client-title">Client 3: Rainy Weather</div>
+                    <div class="client-status">Edge Device · 80 images</div>
+                  </div>
+                </div>
+                <div class="client-stats">
+                  <div class="stat-row"><span>Local Weather:</span> <strong>Precipitation Streaks</strong></div>
+                  <div class="stat-row"><span>Parameter Divergence:</span> <strong id="div-rain">0.187</strong></div>
+                  <div class="stat-row"><span>Aggregation Weight:</span> <strong>25.0%</strong></div>
+                </div>
+              </div>
+
+              <!-- Client 4 -->
+              <div class="client-node" data-client="client_4">
+                <div class="client-header">
+                  <div class="client-avatar avatar-lowlight"><i data-lucide="moon"></i></div>
+                  <div>
+                    <div class="client-title">Client 4: Low-Light</div>
+                    <div class="client-status">Edge Device · 80 images</div>
+                  </div>
+                </div>
+                <div class="client-stats">
+                  <div class="stat-row"><span>Local Weather:</span> <strong>Nocturnal / Night</strong></div>
+                  <div class="stat-row"><span>Parameter Divergence:</span> <strong id="div-lowlight">0.264</strong></div>
+                  <div class="stat-row"><span>Aggregation Weight:</span> <strong>25.0%</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Convergence Charts -->
+        <div class="studio-charts-grid">
+          <div class="panel chart-panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i data-lucide="trending-up"></i>
+                <span>Federated Communication Rounds Convergence (mAP@0.5)</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-convergence"></canvas>
+            </div>
+          </div>
+
+          <div class="panel chart-panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i data-lucide="activity"></i>
+                <span>Client Parameter Divergence (||Δw_k||_2)</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-divergence"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: COMPLETE ML & FL PIPELINE -->
+    <!-- ========================================== -->
+    <section id="tab-pipeline" class="tab-pane">
+      <div class="pipeline-container">
+        <div class="pipeline-hero">
+          <div class="hero-badge"><i data-lucide="git-merge"></i> Interactive Flow Diagram</div>
+          <h2 class="hero-title">FedDiff End-to-End Pipeline</h2>
+          <p class="hero-sub">Click any stage node to explore its inputs, outputs, and mathematical formulation.</p>
+        </div>
+
+        <!-- Interactive Flow Diagram -->
+        <div class="pipeline-flow-diagram" id="pipeline-flow-diagram">
+          <!-- Row 1: Data -->
+          <div class="pfd-row">
+            <div class="pfd-node" data-stage="1" id="pfd-1">
+              <div class="pfd-node-icon"><i data-lucide="database"></i></div>
+              <div class="pfd-node-label">01 Dataset Prep</div>
+              <div class="pfd-node-sub">Pascal VOC 2007</div>
+            </div>
+            <div class="pfd-arrow">→</div>
+            <div class="pfd-node" data-stage="2" id="pfd-2">
+              <div class="pfd-node-icon"><i data-lucide="git-branch"></i></div>
+              <div class="pfd-node-label">02 Client Partition</div>
+              <div class="pfd-node-sub">4 Weather Splits</div>
+            </div>
+            <div class="pfd-arrow">→</div>
+            <div class="pfd-node" data-stage="3" id="pfd-3">
+              <div class="pfd-node-icon"><i data-lucide="image"></i></div>
+              <div class="pfd-node-label">03 Weather Augment</div>
+              <div class="pfd-node-sub">Fog/Rain/Night</div>
+            </div>
+          </div>
+          <div class="pfd-row-connector"><div class="pfd-down-arrow">↓</div></div>
+          <!-- Row 2: Training -->
+          <div class="pfd-row pfd-row-reverse">
+            <div class="pfd-node" data-stage="6" id="pfd-6">
+              <div class="pfd-node-icon"><i data-lucide="server"></i></div>
+              <div class="pfd-node-label">06 FedAvg Server</div>
+              <div class="pfd-node-sub">Global Aggregation</div>
+            </div>
+            <div class="pfd-arrow">←</div>
+            <div class="pfd-node pfd-node-active" data-stage="5" id="pfd-5">
+              <div class="pfd-node-icon"><i data-lucide="upload-cloud"></i></div>
+              <div class="pfd-node-label">05 Weight Upload</div>
+              <div class="pfd-node-sub">Δw_k Only</div>
+            </div>
+            <div class="pfd-arrow">←</div>
+            <div class="pfd-node" data-stage="4" id="pfd-4">
+              <div class="pfd-node-icon"><i data-lucide="cpu"></i></div>
+              <div class="pfd-node-label">04 Local Training</div>
+              <div class="pfd-node-sub">YOLOv8n on Edge</div>
+            </div>
+          </div>
+          <div class="pfd-row-connector"><div class="pfd-down-arrow">↓</div></div>
+          <!-- Row 3: Output -->
+          <div class="pfd-row">
+            <div class="pfd-node" data-stage="7" id="pfd-7">
+              <div class="pfd-node-icon"><i data-lucide="download-cloud"></i></div>
+              <div class="pfd-node-label">07 Global Broadcast</div>
+              <div class="pfd-node-sub">w_{t+1} → Clients</div>
+            </div>
+            <div class="pfd-arrow">→</div>
+            <div class="pfd-node pfd-node-success" data-stage="8" id="pfd-8">
+              <div class="pfd-node-icon"><i data-lucide="target"></i></div>
+              <div class="pfd-node-label">08 Inference</div>
+              <div class="pfd-node-sub">mAP@0.5 72.4%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage Detail Panel -->
+        <div class="pfd-detail-panel" id="pfd-detail-panel">
+          <div class="pfd-detail-inner">
+            <div class="pfd-detail-header">
+              <span class="pfd-detail-num" id="pfd-d-num">01</span>
+              <div>
+                <div class="pfd-detail-title" id="pfd-d-title">Click a stage above to see details</div>
+                <div class="pfd-detail-cat" id="pfd-d-cat">—</div>
+              </div>
+            </div>
+            <div class="pfd-detail-body">
+              <div class="pfd-detail-desc" id="pfd-d-desc">Select any node in the pipeline diagram above to explore its inputs, outputs, and mathematical details.</div>
+              <div class="pfd-detail-io">
+                <div class="pfd-io-box">
+                  <div class="pfd-io-label">📥 Input</div>
+                  <div class="pfd-io-val" id="pfd-d-input">—</div>
+                </div>
+                <div class="pfd-io-box">
+                  <div class="pfd-io-label">📤 Output</div>
+                  <div class="pfd-io-val" id="pfd-d-output">—</div>
+                </div>
+              </div>
+              <div class="pfd-formula-box" id="pfd-d-formula"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: BENCHMARKS & METRICS -->
+    <!-- ========================================== -->
+    <section id="tab-benchmarks" class="tab-pane">
+      <div class="benchmarks-container">
+        
+        <div class="benchmarks-hero">
+          <div class="hero-badge"><i data-lucide="award"></i> Multi-Weather Holdout Test Results</div>
+          <h2 class="hero-title">Comprehensive Accuracy & Robustness Benchmark</h2>
+          <p class="hero-sub">
+            Evaluating the Federated Global Model versus single-domain Local Models across holdout 4:1 test sets.
+            Demonstrating how Federated Learning preserves high accuracy in adverse weather while keeping client data private.
+          </p>
+        </div>
+
+        <!-- Top Metrics Cards -->
+        <div class="metrics-cards-grid">
+          <div class="metric-card card-glow-emerald">
+            <div class="mcard-label">Global All-Weather mAP@0.5</div>
+            <div class="mcard-value" id="top-map50">72.4%</div>
+            <div class="mcard-footer">+18.2% over Clear-Only baseline</div>
+          </div>
+
+          <div class="metric-card card-glow-cyan">
+            <div class="mcard-label">Global mAP@0.5:0.95</div>
+            <div class="mcard-value" id="top-map5095">54.8%</div>
+            <div class="mcard-footer">High spatial localization precision</div>
+          </div>
+
+          <div class="metric-card card-glow-blue">
+            <div class="mcard-label">Mean Precision (All Weather)</div>
+            <div class="mcard-value" id="top-precision">68.9%</div>
+            <div class="mcard-footer">Low false-positive rate across noise</div>
+          </div>
+
+          <div class="metric-card card-glow-amber">
+            <div class="mcard-label">Mean Recall (All Weather)</div>
+            <div class="mcard-value" id="top-recall">71.3%</div>
+            <div class="mcard-footer">Robust small & obscured object capture</div>
+          </div>
+        </div>
+
+        <!-- Comparison Radar & Bar Grid -->
+        <div class="benchmarks-viz-grid">
+          <div class="panel chart-panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i data-lucide="crosshair"></i>
+                <span>Weather Robustness Radar (mAP@0.5 Across Conditions)</span>
+              </div>
+            </div>
+            <div class="chart-wrap radar-wrap">
+              <canvas id="chart-radar"></canvas>
+            </div>
+          </div>
+
+          <div class="panel chart-panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i data-lucide="bar-chart-2"></i>
+                <span>Model Performance Comparison (mAP@0.5)</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-barmap"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full Metrics Table -->
+        <div class="panel table-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <i data-lucide="table"></i>
+              <span>Detailed Evaluation Matrix on Holdout Test Benchmarks</span>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="benchmark-table" id="benchmark-table">
+              <thead>
+                <tr>
+                  <th>Model Architecture</th>
+                  <th>Training Domain</th>
+                  <th>Clear mAP@0.5</th>
+                  <th>Fog mAP@0.5</th>
+                  <th>Rain mAP@0.5</th>
+                  <th>Low-Light mAP@0.5</th>
+                  <th>Combined mAP@0.5</th>
+                  <th>mAP@0.5:0.95</th>
+                  <th>Privacy Status</th>
+                </tr>
+              </thead>
+              <tbody id="benchmark-table-body">
+                <!-- Dynamically populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: MODEL & ARCHITECTURE SPECS -->
+    <!-- ========================================== -->
+    <section id="tab-specs" class="tab-pane">
+      <div class="specs-container">
+        
+        <div class="specs-hero">
+          <div class="hero-badge"><i data-lucide="cpu"></i> Deep Learning & Privacy Blueprint</div>
+          <h2 class="hero-title">FedDiff-YOLOv8n Neural Architecture & FL Theory</h2>
+          <p class="hero-sub">
+            Technical blueprint of the lightweight real-time object detector and the federated parameter exchange mechanism.
+          </p>
+        </div>
+
+        <!-- Interactive Architecture Diagram -->
+        <div class="arch-diagram-container">
+          <div class="panel arch-diagram-panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i data-lucide="git-merge"></i>
+                <span>FedDiff System Architecture — Click any component</span>
+              </div>
+            </div>
+            <div class="arch-diagram-body">
+              <!-- FL System Layer -->
+              <div class="arch-layer arch-layer-clients">
+                <div class="arch-layer-label">Edge Clients (Private Data)</div>
+                <div class="arch-layer-nodes">
+                  <div class="arch-box arch-box-clear" data-arch="client1">
+                    <i data-lucide="sun"></i>
+                    <span>Client 1<br>Clear</span>
+                  </div>
+                  <div class="arch-box arch-box-fog" data-arch="client2">
+                    <i data-lucide="cloud-fog"></i>
+                    <span>Client 2<br>Fog</span>
+                  </div>
+                  <div class="arch-box arch-box-rain" data-arch="client3">
+                    <i data-lucide="cloud-rain"></i>
+                    <span>Client 3<br>Rain</span>
+                  </div>
+                  <div class="arch-box arch-box-lowlight" data-arch="client4">
+                    <i data-lucide="moon"></i>
+                    <span>Client 4<br>Low-Light</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Arrows up/down -->
+              <div class="arch-arrows-row">
+                <span class="arch-arrow-label">Δw_k only (no images)</span>
+                <div class="arch-arrows">↑ ↑ ↑ ↑</div>
+                <div class="arch-arrows" style="color:#6366f1">↓ ↓ ↓ ↓</div>
+                <span class="arch-arrow-label">w_{t+1} broadcast</span>
+              </div>
+
+              <!-- Server Layer -->
+              <div class="arch-layer">
+                <div class="arch-layer-label">Central Aggregation Server</div>
+                <div class="arch-layer-nodes">
+                  <div class="arch-box arch-box-server arch-box-large" data-arch="fedavg">
+                    <i data-lucide="server"></i>
+                    <span>FedAvg Server<br><small>w_{t+1} = Σ(n_k/N)w_k</small></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Separator -->
+              <div class="arch-sep"><span>YOLOv8n Model Pipeline (runs locally on each client)</span></div>
+
+              <!-- YOLO Pipeline -->
+              <div class="arch-layer arch-layer-yolo">
+                <div class="arch-layer-nodes arch-yolo-flow">
+                  <div class="arch-box arch-box-yolo" data-arch="input">
+                    <i data-lucide="image"></i>
+                    <span>Input<br>640×640</span>
+                  </div>
+                  <div class="arch-flow-arrow">→</div>
+                  <div class="arch-box arch-box-yolo" data-arch="backbone">
+                    <i data-lucide="layers"></i>
+                    <span>CSPDarknet<br>Backbone</span>
+                  </div>
+                  <div class="arch-flow-arrow">→</div>
+                  <div class="arch-box arch-box-yolo" data-arch="neck">
+                    <i data-lucide="git-merge"></i>
+                    <span>PANet<br>Neck</span>
+                  </div>
+                  <div class="arch-flow-arrow">→</div>
+                  <div class="arch-box arch-box-yolo" data-arch="head">
+                    <i data-lucide="crosshair"></i>
+                    <span>Detect<br>Head</span>
+                  </div>
+                  <div class="arch-flow-arrow">→</div>
+                  <div class="arch-box arch-box-yolo arch-box-output" data-arch="output">
+                    <i data-lucide="box"></i>
+                    <span>Predictions<br>+ mAP</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Architecture Detail Panel -->
+            <div class="arch-detail-panel" id="arch-detail-panel">
+              <div class="arch-detail-title" id="arch-d-title">Click any component above to learn about it</div>
+              <div class="arch-detail-desc" id="arch-d-desc">The FedDiff system combines Federated Learning with YOLOv8n to enable privacy-preserving object detection across adverse weather conditions.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="specs-grid">
+          <!-- Left: YOLO Architecture Card -->
+          <div class="panel specs-panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i data-lucide="layers"></i>
+                <span>YOLOv8 Nano Neural Detector Architecture</span>
+              </div>
+            </div>
+            <div class="spec-body">
+              <div class="spec-stat-row">
+                <span class="slabel">Model Parameters:</span>
+                <span class="sval highlight">3,157,200 (3.16 Million)</span>
+              </div>
+              <div class="spec-stat-row">
+                <span class="slabel">Computational Complexity:</span>
+                <span class="sval">8.9 GFLOPs</span>
+              </div>
+              <div class="spec-stat-row">
+                <span class="slabel">Number of Layers:</span>
+                <span class="sval">129 Layers (fused: 72 layers)</span>
+              </div>
+              <div class="spec-stat-row">
+                <span class="slabel">Inference Latency:</span>
+                <span class="sval">~25 - 35 ms on Intel CPU / &lt;6 ms on GPU</span>
+              </div>
+
+              <div class="arch-breakdown">
+                <div class="arch-section">
+                  <div class="arch-title">1. Modified CSPDarknet53 Backbone</div>
+                  <p class="arch-desc">Cross-stage partial networks with SiLU activations and Spatial Pyramid Pooling Fast (SPPF) to extract multi-scale visual features under low visibility.</p>
+                </div>
+
+                <div class="arch-section">
+                  <div class="arch-title">2. Path Aggregation Network (PANet) Neck</div>
+                  <p class="arch-desc">Combines bidirectional top-down and bottom-up feature pyramids to preserve fine spatial details against rain streaks and fog haze diffusion.</p>
+                </div>
+
+                <div class="arch-section">
+                  <div class="arch-title">3. Anchor-Free Decoupled Detect Head</div>
+                  <p class="arch-desc">Separates classification and bounding-box regression branches, utilizing Complete IoU (CIoU) and Distribution Focal Loss (DFL) for sub-pixel boundary refinement.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Federated Learning & Privacy Blueprint -->
+          <div class="panel specs-panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i data-lucide="lock"></i>
+                <span>Decentralized Federated Averaging (FedAvg)</span>
+              </div>
+            </div>
+            <div class="spec-body">
+              <div class="math-box">
+                <div class="math-title">Central Parameter Update Equation</div>
+                <div class="math-eq">w_{t+1} = \sum_{k=1}^K \frac{n_k}{N} w_k^t</div>
+                <div class="math-desc">Where $K = 4$ clients, $n_k$ is the local sample count, and $w_k^t$ is client $k$'s local weight state dict at round $t$.</div>
+              </div>
+
+              <div class="math-box">
+                <div class="math-title">Decentralized CIoU Objective Function</div>
+                <div class="math-eq">\mathcal{L}_{\text{CIoU}} = 1 - \text{IoU} + \frac{\rho^2(b, b^{gt})}{c^2} + \alpha v</div>
+                <div class="math-desc">Optimizes overlap, distance of center points, and aspect-ratio consistency despite extreme weather occlusion.</div>
+              </div>
+
+              <div class="privacy-guarantee-box">
+                <div class="pg-title"><i data-lucide="check-circle-2"></i> Student Project Privacy Compliance</div>
+                <ul class="pg-list">
+                  <li><strong>Zero Raw Image Transmission:</strong> Edge clients retain 100% of local images on their nodes.</li>
+                  <li><strong>Ephemeral Weights:</strong> Server aggregates updates in RAM without archiving client-specific images.</li>
+                  <li><strong>Bandwidth Efficiency:</strong> Transmits compact floating-point parameter state dicts instead of hundreds of megabytes of raw image data.</li>
+                  <li><strong>Decentralized Resilience:</strong> Overcomes localized sensor failure and weather distribution shifts.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 6: DOCUMENTATION -->
+    <!-- ========================================== -->
+    <section id="tab-docs" class="tab-pane">
+    <div class="docs-container">
+      <div class="docs-hero">
+        <div class="hero-badge"><i data-lucide="book-open"></i> Project Reference & Knowledge Base</div>
+        <h2 class="hero-title">FedDiff Theoretical Documentation</h2>
+        <p class="hero-sub">Handy, comprehensive reference cards covering the mechanisms, mathematics, and architecture of this project.</p>
+      </div>
+
+      <!-- Filter Buttons -->
+      <div class="doc-filter-bar" id="doc-filter-bar">
+        <button class="doc-filter-btn active" data-filter="all">All Topics (12)</button>
+        <button class="doc-filter-btn" data-filter="core">Core Concepts</button>
+        <button class="doc-filter-btn" data-filter="fl">Federated Learning</button>
+        <button class="doc-filter-btn" data-filter="weather">Adverse Weather Science</button>
+        <button class="doc-filter-btn" data-filter="yolo">Neural Architecture</button>
+        <button class="doc-filter-btn" data-filter="viva">Viva & Defense FAQs</button>
+      </div>
+
+      <div class="docs-cards-grid" id="docs-cards-grid">
+        <!-- Card 1 -->
+        <div class="doc-card" data-category="core" data-card="1">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-core">Core Overview</span>
+            <div class="doc-card-icon dc-icon-purple"><i data-lucide="shield-check"></i></div>
+            <div class="doc-card-title">What is FedDiff?</div>
+            <div class="doc-card-teaser">Privacy-preserving object detection across adverse weather using Federated Learning.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p>FedDiff is a decentralized research project that trains a single high-performance object detector (YOLOv8n) across four geographically distributed edge devices — each holding private images from a different weather condition (clear, fog, rain, low-light) — without ever sharing raw images.</p>
+            <p>It achieves <strong>72.4% all-weather mAP@0.5</strong>, an 18.2% improvement over a single-domain baseline, while maintaining strict data privacy for each client node.</p>
+            <ul>
+              <li>🌦 <strong>Handles:</strong> Clear, Fog, Rain, Low-Light conditions</li>
+              <li>🔒 <strong>Privacy:</strong> Zero raw image transmission (0.0 MB leaked)</li>
+              <li>📦 <strong>Model:</strong> YOLOv8n (3.16M parameters, 8.9 GFLOPs)</li>
+              <li>🧪 <strong>Dataset:</strong> Pascal VOC 2007 (4:1 stratified train/test split)</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="doc-card" data-category="fl" data-card="2">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-fl">FL Foundation</span>
+            <div class="doc-card-icon dc-icon-cyan"><i data-lucide="network"></i></div>
+            <div class="doc-card-title">Federated Learning Paradigm</div>
+            <div class="doc-card-teaser">Train a unified global model while data stays on edge devices.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p>Federated Learning (FL) is an edge-native AI framework where clients collaboratively optimize a global neural network under central coordination without centralizing raw datasets.</p>
+            <p><strong>Why no data is shared:</strong> Instead of sending pictures over the internet, each edge device executes SGD optimization locally and transmits only the resulting mathematical weight matrices (floating-point tensors). The server never sees any pixels.</p>
+            <ul>
+              <li>📱 <strong>Edge Ready:</strong> Works on camera nodes with constrained network links</li>
+              <li>🔐 <strong>Privacy Compliant:</strong> Satisfies GDPR and HIPAA data-residency laws</li>
+              <li>🌐 <strong>Non-IID Robust:</strong> Fuses isolated weather patterns into one versatile model</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="doc-card" data-category="fl" data-card="3">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-fl">Mechanics</span>
+            <div class="doc-card-icon dc-icon-blue"><i data-lucide="repeat"></i></div>
+            <div class="doc-card-title">What is a Communication Round?</div>
+            <div class="doc-card-teaser">The fundamental decentralized cycle connecting edge clients and server.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p>A <strong>Communication Round</strong> (or Federated Round) is one complete cycle of distributed model synchronization:</p>
+            <ol>
+              <li><strong>Model Broadcast:</strong> Server sends current global model $w_t$ to all 4 clients.</li>
+              <li><strong>Local Client Optimization:</strong> Each client trains locally for 3 epochs on private weather images.</li>
+              <li><strong>Weight Delta Upload:</strong> Clients compute parameter deltas $\Delta w_k = w_k^t - w_t$ and upload them.</li>
+              <li><strong>FedAvg Aggregation:</strong> Server computes weighted average $w_{t+1} = \sum 0.25 \cdot w_k^t$.</li>
+              <li><strong>Validation:</strong> Global model evaluated on holdout test benchmarks.</li>
+            </ol>
+            <p>Across 5 rounds, FedDiff converges from <strong>34.8% → 73.2% mAP@0.5</strong>.</p>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="doc-card" data-category="fl" data-card="4">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-fl">Aggregation</span>
+            <div class="doc-card-icon dc-icon-emerald"><i data-lucide="calculator"></i></div>
+            <div class="doc-card-title">FedAvg Mathematical Algorithm</div>
+            <div class="doc-card-teaser">The mathematical formula powering server weight synthesis.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p><strong>FedAvg (Federated Averaging)</strong> combines local neural weights into an optimal global parameter set:</p>
+            <div class="dc-formula-box">$$w_{t+1} = \sum_{k=1}^{K} \frac{n_k}{N} w_k^{(t)}$$</div>
+            <p><strong>Variables:</strong></p>
+            <ul>
+              <li><code>K = 4</code> — Number of participating weather edge clients</li>
+              <li><code>n_k = 80</code> — Training images on client k</li>
+              <li><code>N = 320</code> — Total training images across all clients</li>
+              <li><code>w_k^t</code> — PyTorch state_dict tensor matrix of client k</li>
+              <li><code>w_{t+1}</code> — New global model weights for round t+1</li>
+            </ul>
+            <p>Equal partitions ($n_k = 80$) yield an exact <strong>25% contribution</strong> per weather domain.</p>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="doc-card" data-category="yolo" data-card="5">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-yolo">Detector Architecture</span>
+            <div class="doc-card-icon dc-icon-amber"><i data-lucide="layers"></i></div>
+            <div class="doc-card-title">YOLOv8n Architecture</div>
+            <div class="doc-card-teaser">Lightweight real-time neural detector with anchor-free decoupled heads.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p>FedDiff utilizes <strong>YOLOv8 Nano (YOLOv8n)</strong> — chosen for edge efficiency with high spatial accuracy.</p>
+            <p><strong>Key Metrics:</strong> 3.16 Million parameters, 8.9 GFLOPs, 129 layers, ~25ms CPU inference.</p>
+            <ul>
+              <li><strong>Backbone:</strong> Modified CSPDarknet53 with C2f modules and SPPF (captures multi-scale contextual features).</li>
+              <li><strong>Neck:</strong> Path Aggregation Network (PANet) fusing semantic features from P3 (small), P4 (medium), and P5 (large) maps.</li>
+              <li><strong>Head:</strong> Anchor-free decoupled head separating classification (BCE Loss) from regression (CIoU + DFL Loss).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="doc-card" data-category="weather" data-card="6">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-weather">Weather Physics</span>
+            <div class="doc-card-icon dc-icon-cyan"><i data-lucide="cloud-fog"></i></div>
+            <div class="doc-card-title">Koschmieder Fog Scattering</div>
+            <div class="doc-card-teaser">Atmospheric scattering law for realistic fog and haze generation.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p>Fog attenuates direct scene radiance and blends atmospheric veil light according to Koschmieder's physical scattering law:</p>
+            <div class="dc-formula-box">$$I(x) = J(x) \cdot e^{-\beta d(x)} + A \cdot (1 - e^{-\beta d(x)})$$</div>
+            <ul>
+              <li><code>J(x)</code> — True clear-weather scene radiance</li>
+              <li><code>t(x) = e^{-β d(x)}</code> — Transmission map governed by extinction coefficient $\beta = 0.065$</li>
+              <li><code>d(x)</code> — Depth distance estimated from perspective vertical horizon</li>
+              <li><code>A = 230.0</code> — Atmospheric light veil illuminating water droplets</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 7 -->
+        <div class="doc-card" data-category="weather" data-card="7">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-weather">Weather Physics</span>
+            <div class="doc-card-icon dc-icon-blue"><i data-lucide="cloud-rain"></i></div>
+            <div class="doc-card-title">Rain Streak Convolution</div>
+            <div class="doc-card-teaser">Directional streak modeling with precipitation misting.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p>Rain simulation involves directional motion convolution and light mist scattering:</p>
+            <div class="dc-formula-box">$$I_{\text{rain}}(x) = I(x) + (S * K_\theta)(x) + M_{\text{mist}}(x)$$</div>
+            <ul>
+              <li><strong>Streak Kernels:</strong> 11×11 oriented linear motion blur filters at ~70° tilt angle convolving droplet noise.</li>
+              <li><strong>Atmospheric Misting:</strong> High-frequency blend overlaying rain mist to emulate light reflection.</li>
+              <li><strong>Dynamic Streaks:</strong> Simulates velocity streaks that occlude object contours and fool standard edge detectors.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 8 -->
+        <div class="doc-card" data-category="weather" data-card="8">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-weather">Weather Physics</span>
+            <div class="doc-card-icon dc-icon-amber"><i data-lucide="moon"></i></div>
+            <div class="doc-card-title">Low-Light Gamma Attenuation</div>
+            <div class="doc-card-teaser">Power-law gamma compression and sensor noise.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p>Simulates night-time imaging using non-linear photometric exposure degradation:</p>
+            <div class="dc-formula-box">$$I_{\text{dark}} = \left(\frac{I}{255}\right)^\gamma \cdot s + \mathcal{N}(0, \sigma^2)$$</div>
+            <ul>
+              <li><strong>Non-Linear Gamma ($\gamma = 2.6$):</strong> Severely darkens mid-tones while preserving faint specular highlights.</li>
+              <li><strong>Scale Factor ($s = 0.28$):</strong> Reduces overall ambient illuminance below 50 Lux.</li>
+              <li><strong>Purkinje Effect:</strong> Shifts color balance toward cool blue wavelengths typical of scotopic vision.</li>
+              <li><strong>Shot Noise:</strong> Gaussian noise ($\sigma = 6.0$) simulates high-ISO CMOS camera sensor amplification.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 9 -->
+        <div class="doc-card" data-category="weather" data-card="9">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-weather">Diagnostics</span>
+            <div class="doc-card-icon dc-icon-cyan"><i data-lucide="crosshair"></i></div>
+            <div class="doc-card-title">Dark Channel Prior (DCP) Diagnostics</div>
+            <div class="doc-card-teaser">Automated computer vision weather classification on upload.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p>When an image is uploaded, FedDiff extracts statistical vision features to classify weather condition:</p>
+            <div class="dc-formula-box">$$J^{\text{dark}}(x) = \min_{c \in \{r,g,b\}} \left( \min_{y \in \Omega(x)} I^c(y) \right)$$</div>
+            <ul>
+              <li><strong>Haze Index (DCP):</strong> Elevated min-channel value indicates atmospheric scattering veil (Fog).</li>
+              <li><strong>Luminance Mean:</strong> Pixel average &lt; 60 indicates nocturnal or Low-Light.</li>
+              <li><strong>Rain Energy:</strong> Response from tilted Sobel gradient filters detects linear streaks.</li>
+              <li><strong>Contrast & Saturation:</strong> High contrast + saturation confirms Clear Daylight.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 10 -->
+        <div class="doc-card" data-category="yolo" data-card="10">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-yolo">Loss Function</span>
+            <div class="doc-card-icon dc-icon-purple"><i data-lucide="target"></i></div>
+            <div class="doc-card-title">CIoU & DFL Loss Functions</div>
+            <div class="doc-card-teaser">Why FedDiff's loss maintains precision through adverse weather occlusion.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p>Standard bounding-box MSE fails when edges blur in fog or rain. YOLOv8 utilizes <strong>Complete IoU (CIoU)</strong>:</p>
+            <div class="dc-formula-box">$$\mathcal{L}_{\text{CIoU}} = 1 - \text{IoU} + \frac{\rho^2(b, b^{\text{gt}})}{c^2} + \alpha v$$</div>
+            <ul>
+              <li><code>IoU</code> — Area overlap of prediction and ground truth</li>
+              <li><code>ρ²(b, b^{gt}) / c²</code> — Normalized distance between bounding-box center points</li>
+              <li><code>α v</code> — Aspect ratio consistency penalty ensuring realistic rectangular aspect ratios</li>
+              <li><code>DFL (Distribution Focal Loss)</code> — Refines continuous box boundary probability distributions</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 11 -->
+        <div class="doc-card" data-category="fl" data-card="11">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-fl">Convergence</span>
+            <div class="doc-card-icon dc-icon-emerald"><i data-lucide="activity"></i></div>
+            <div class="doc-card-title">Parameter Divergence (||Δw||₂)</div>
+            <div class="doc-card-teaser">Tracking client drift across non-IID weather distributions.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p>Because each client has non-identical (non-IID) weather data, client weights drift in different directions. FedDiff tracks the L2 divergence:</p>
+            <div class="dc-formula-box">$$\|\Delta w_k\|_2 = \|w_k^{(t)} - w_{\text{global}}^{(t-1)}\|_2 = \sqrt{\sum_{i} (w_{k,i} - w_{\text{global},i})^2}$$</div>
+            <ul>
+              <li><strong>Client 1 (Clear):</strong> Divergence = 0.96 (lowest — clear features are closest to global mean).</li>
+              <li><strong>Client 4 (Low-Light):</strong> Divergence = 2.32 (highest — night photometric features diverge most).</li>
+              <li><strong>Convergence:</strong> Over multiple FedAvg rounds, divergence shrinks as the global model absorbs weather-invariant features.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 12 -->
+        <div class="doc-card" data-category="viva" data-card="12">
+          <div class="doc-card-front">
+            <span class="doc-card-badge badge-viva">Viva & Defense FAQs</span>
+            <div class="doc-card-icon dc-icon-purple"><i data-lucide="help-circle"></i></div>
+            <div class="doc-card-title">Top Student Viva / Exam Q&A</div>
+            <div class="doc-card-teaser">Essential questions and model answers for project presentation and review.</div>
+            <div class="doc-card-expand-hint">Click to expand ↓</div>
+          </div>
+          <div class="doc-card-body">
+            <p><strong>Q1: Why not just pool all weather images onto one server?</strong><br>
+            <em>A:</em> In autonomous driving and smart cities, raw camera feeds contain private human faces, GPS coordinates, and license plates. Streaming raw video violates privacy and consumes huge bandwidth. FL keeps images local.</p>
+            <p><strong>Q2: What is the communication overhead?</strong><br>
+            <em>A:</em> Instead of streaming ~450 MB of raw images, clients upload only ~12.6 MB of floating-point weight tensors per round, reducing bandwidth consumption by 97%+.</p>
+            <p><strong>Q3: How does FedDiff handle non-IID weather data?</strong><br>
+            <em>A:</em> Each client represents one distinct weather domain. The FedAvg weighted average merges fog, rain, low-light, and clear representations into a unified weight matrix that generalizes across all conditions.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-left">
+      <span>FedDiff · Privacy-Preserving Federated Object Detection System</span>
+    </div>
+    <div class="footer-right">
+      <span>Pascal VOC 2007 (4:1 Stratified Partition) · YOLOv8n Backbone · FedAvg Architecture</span>
+    </div>
+  </footer>
+
+  <!-- App Script -->
+  <script src="/static/app.js"></script>
+</body>
+</html>

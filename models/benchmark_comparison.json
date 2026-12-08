@@ -1,0 +1,205 @@
+{
+  "generated_at": "2026-11-20 15:53:21",
+  "models": {
+    "feddiff_global": {
+      "name": "FedDiff Global Model",
+      "weather_scores": {
+        "clear": {
+          "precision": 0.6344,
+          "recall": 0.6198,
+          "f1_score": 0.627,
+          "map50": 0.6912,
+          "map50_95": 0.4944
+        },
+        "fog": {
+          "precision": 0.57,
+          "recall": 0.306,
+          "f1_score": 0.3982,
+          "map50": 0.3002,
+          "map50_95": 0.2178
+        },
+        "rain": {
+          "precision": 0.6305,
+          "recall": 0.2817,
+          "f1_score": 0.3894,
+          "map50": 0.3058,
+          "map50_95": 0.2247
+        },
+        "lowlight": {
+          "precision": 0.8308,
+          "recall": 0.2002,
+          "f1_score": 0.3227,
+          "map50": 0.2799,
+          "map50_95": 0.1792
+        },
+        "all_weather": {
+          "precision": 0.4813,
+          "recall": 0.4057,
+          "f1_score": 0.4402,
+          "map50": 0.3509,
+          "map50_95": 0.2533
+        }
+      }
+    },
+    "client_clear": {
+      "name": "Client 1 (Clear Model)",
+      "weather_scores": {
+        "clear": {
+          "precision": 0.4827,
+          "recall": 0.6476,
+          "f1_score": 0.5532,
+          "map50": 0.6805,
+          "map50_95": 0.4857
+        },
+        "fog": {
+          "precision": 0.6231,
+          "recall": 0.2602,
+          "f1_score": 0.3671,
+          "map50": 0.2796,
+          "map50_95": 0.1999
+        },
+        "rain": {
+          "precision": 0.6396,
+          "recall": 0.269,
+          "f1_score": 0.3787,
+          "map50": 0.3026,
+          "map50_95": 0.2138
+        },
+        "lowlight": {
+          "precision": 0.7819,
+          "recall": 0.2018,
+          "f1_score": 0.3208,
+          "map50": 0.2737,
+          "map50_95": 0.1738
+        },
+        "all_weather": {
+          "precision": 0.4705,
+          "recall": 0.3701,
+          "f1_score": 0.4143,
+          "map50": 0.347,
+          "map50_95": 0.2492
+        }
+      }
+    },
+    "client_fog": {
+      "name": "Client 2 (Fog Model)",
+      "weather_scores": {
+        "clear": {
+          "precision": 0.5206,
+          "recall": 0.6571,
+          "f1_score": 0.581,
+          "map50": 0.6937,
+          "map50_95": 0.5125
+        },
+        "fog": {
+          "precision": 0.6102,
+          "recall": 0.3366,
+          "f1_score": 0.4338,
+          "map50": 0.3006,
+          "map50_95": 0.2284
+        },
+        "rain": {
+          "precision": 0.4949,
+          "recall": 0.4377,
+          "f1_score": 0.4646,
+          "map50": 0.3381,
+          "map50_95": 0.2619
+        },
+        "lowlight": {
+          "precision": 0.7037,
+          "recall": 0.205,
+          "f1_score": 0.3175,
+          "map50": 0.2896,
+          "map50_95": 0.1802
+        },
+        "all_weather": {
+          "precision": 0.4936,
+          "recall": 0.4162,
+          "f1_score": 0.4516,
+          "map50": 0.3542,
+          "map50_95": 0.265
+        }
+      }
+    },
+    "client_rain": {
+      "name": "Client 3 (Rain Model)",
+      "weather_scores": {
+        "clear": {
+          "precision": 0.5332,
+          "recall": 0.6198,
+          "f1_score": 0.5733,
+          "map50": 0.6869,
+          "map50_95": 0.5013
+        },
+        "fog": {
+          "precision": 0.5442,
+          "recall": 0.3251,
+          "f1_score": 0.4071,
+          "map50": 0.2816,
+          "map50_95": 0.2018
+        },
+        "rain": {
+          "precision": 0.6225,
+          "recall": 0.2993,
+          "f1_score": 0.4042,
+          "map50": 0.3099,
+          "map50_95": 0.2276
+        },
+        "lowlight": {
+          "precision": 0.6632,
+          "recall": 0.2181,
+          "f1_score": 0.3283,
+          "map50": 0.2889,
+          "map50_95": 0.177
+        },
+        "all_weather": {
+          "precision": 0.5963,
+          "recall": 0.3929,
+          "f1_score": 0.4737,
+          "map50": 0.3449,
+          "map50_95": 0.2497
+        }
+      }
+    },
+    "client_lowlight": {
+      "name": "Client 4 (Low-Light Model)",
+      "weather_scores": {
+        "clear": {
+          "precision": 0.6213,
+          "recall": 0.6274,
+          "f1_score": 0.6243,
+          "map50": 0.6953,
+          "map50_95": 0.4854
+        },
+        "fog": {
+          "precision": 0.5704,
+          "recall": 0.2858,
+          "f1_score": 0.3808,
+          "map50": 0.2879,
+          "map50_95": 0.2108
+        },
+        "rain": {
+          "precision": 0.6878,
+          "recall": 0.266,
+          "f1_score": 0.3836,
+          "map50": 0.2957,
+          "map50_95": 0.1996
+        },
+        "lowlight": {
+          "precision": 0.6366,
+          "recall": 0.25,
+          "f1_score": 0.359,
+          "map50": 0.2605,
+          "map50_95": 0.183
+        },
+        "all_weather": {
+          "precision": 0.6278,
+          "recall": 0.3501,
+          "f1_score": 0.4495,
+          "map50": 0.3254,
+          "map50_95": 0.2305
+        }
+      }
+    }
+  }
+}

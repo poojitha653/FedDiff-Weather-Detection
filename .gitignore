@@ -1,0 +1,47 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Secrets
+.env
+.env.*
+
+# IDE
+.vscode/
+
+# Large unused VOC dataset
+/data/voc2007/
+/data/VOCtrainval_06-Nov-2007.zip
+
+# Temporary uploads
+/uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+
+# Dataset files
+data/
+*.zip
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment variables
+.env
+
+# Training outputs and temporary files
+runs/
+outputs/
+checkpoints/
